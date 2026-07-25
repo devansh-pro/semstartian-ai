@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEMSTARIAN AI - AI Assistant | Semstar Global School</title>
+    <meta name="description" content="Semstarian AI - Voice Assistant for Semstar Global School Science Exhibition created by Divyanshi Patel, Aradhyaa Singh, Anushka Sharma, and Manqabat.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- CSS Animated Ambient Background Waves -->
+    <div class="bg-waves" aria-hidden="true">
+        <svg class="wave-1" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="#4dd0e1"></path>
+        </svg>
+        <svg class="wave-2" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".4" fill="#00bcd4"></path>
+        </svg>
+        <svg class="wave-3" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" fill="#0284c7" opacity=".6"></path>
+        </svg>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        
+        <!-- Header Section -->
+        <header class="glass-panel main-header">
+            <div class="header-left">
+                <div class="school-logo-container" id="schoolLogoContainer">
+                    <img src="logo.jpg" alt="Semstar Global School Logo" class="school-logo-img">
+                </div>
+                <div class="header-text">
+                    <h1>SEMSTARIAN AI</h1>
+                    <p><i class="fa-solid fa-graduation-cap"></i> Semstar Global School • Science Exhibition AI</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound SFX">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <button class="icon-btn" id="settingsToggleBtn" title="Voice & API Settings">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+                <div class="status-badge" id="connectionStatus">
+                    <div class="status-dot"></div>
+                    <span id="statusLabel">Live Connected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Stage -->
+        <main class="content-stage">
+            <div class="center-stage">
+                
+                <!-- Canvas Audio Visualizer -->
+                <canvas id="visualizerCanvas" width="380" height="380"></canvas>
+
+                <!-- Dynamic Mic Stage -->
+                <div class="mic-wrapper" id="micWrapper">
+                    <div class="wave-ring ring-1"></div>
+                    <div class="wave-ring ring-2"></div>
+                    <div class="wave-ring ring-3"></div>
+                    
+                    <button class="mic-button" id="micBtn" aria-label="Tap to speak with Semstarian AI">
+                        <i class="fa-solid fa-microphone" id="micIcon"></i>
+                    </button>
+                </div>
+
+                <!-- Status & Live Transcript -->
+                <div class="status-text">
+                    <h2 id="assistantStateTitle">Tap Microphone to Speak</h2>
+                    <p id="assistantStateSubtitle">"Welcome to our science exhibition! Ask me anything."</p>
+                </div>
+
+                <!-- Manual Text Input Bar -->
+                <div class="input-bar glass-panel">
+                    <i class="fa-solid fa-magnifying-glass input-icon"></i>
+                    <input type="text" id="textInput" placeholder="Type any question for Semstarian AI..." autocomplete="off">
+                    <button id="sendBtn" class="send-btn" title="Send Question">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <!-- Creator Credits Badge -->
+                <div class="creator-badge glass-panel">
+                    <img src="logo.jpg" alt="School Logo" class="badge-school-logo">
+                    <span>Created by <strong>Divyanshi Patel, Aradhyaa Singh, Anushka Sharma & Manqabat</strong></span>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer / Chat Output -->
+        <footer class="glass-panel chat-footer">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <i class="fa-solid fa-cloud-bolt"></i> 
+                    <span>SEMSTARIAN RESPONSE</span>
+                    <span class="ai-mode-badge" id="aiModeBadge" title="AI Status">160+ Q&As + Web Search</span>
+                </div>
+                <div class="chat-actions">
+                    <button class="action-btn" id="replaySpeechBtn" title="Replay voice response">
+                        <i class="fa-solid fa-volume-high"></i> Replay
+                    </button>
+                    <button class="action-btn" id="stopSpeechBtn" title="Mute voice">
+                        <i class="fa-solid fa-circle-stop"></i> Mute
+                    </button>
+                </div>
+            </div>
+            <div class="chat-message" id="chatMessageOutput">
+                "Welcome to our science exhibition! I am Semstrarian AI, created by Divyanshi, Aradhyaa, Anushka, and Manqabat. Ask me anything!"
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="glass-panel modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sliders"></i> Settings & Search APIs</h3>
+                <button class="close-btn" id="closeSettingsBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="setting-item">
+                    <label for="apiKeyInput"><i class="fa-solid fa-key"></i> Free Gemini AI API Key (Optional)</label>
+                    <input type="password" id="apiKeyInput" class="custom-input" placeholder="Paste Google Gemini API Key here...">
+                    <small class="help-text">
+                        Get free Gemini key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com</a>
+                    </small>
+                </div>
+
+                <div class="setting-item">
+                    <label for="googleSearchKeyInput"><i class="fa-solid fa-globe"></i> Google Custom Search API Key (Optional)</label>
+                    <input type="password" id="googleSearchKeyInput" class="custom-input" placeholder="Paste Google Custom Search Key...">
+                    <small class="help-text">
+                        Auto-falls back to DuckDuckGo Live Search if blank!
+                    </small>
+                </div>
+
+                <div class="setting-item">
+                    <label for="googleCxInput"><i class="fa-solid fa-magnifying-glass-location"></i> Google Search Engine ID (CX) (Optional)</label>
+                    <input type="text" id="googleCxInput" class="custom-input" placeholder="Paste Search Engine ID (CX)...">
+                </div>
+
+                <div class="setting-item">
+                    <label for="voiceSelect"><i class="fa-solid fa-headset"></i> Voice Accent</label>
+                    <select id="voiceSelect" class="custom-select">
+                        <option value="">Default Voice</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <label><i class="fa-solid fa-gauge-high"></i> Speech Speed (<span id="rateValue">1.0</span>x)</label>
+                    <input type="range" id="speechRate" min="0.7" max="1.4" step="0.1" value="1.0">
+                </div>
+
+                <div class="setting-item">
+                    <label><i class="fa-solid fa-music"></i> Voice Pitch (<span id="pitchValue">1.0</span>)</label>
+                    <input type="range" id="speechPitch" min="0.6" max="1.4" step="0.1" value="1.0">
+                </div>
+
+                <div class="setting-item switch-item">
+                    <span><i class="fa-solid fa-volume-low"></i> Sound Effects (SFX)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="sfxCheckbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item switch-item">
+                    <span><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Listen After Speaking</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoListenCheckbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="saveSettingsBtn">Save & Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
