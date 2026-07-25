@@ -1,7 +1,7 @@
 /**
  * SEMSTARIAN AI - Semstar Global School Exhibition AI Assistant
  * Created by: Divyanshi Patel, Aradhyaa Singh, Anushka Sharma, and Manqabat
- * Fully Netlify Deployment Compatible with Direct Frontend Gemini API Fallback
+ * Cloud & Render Compatible with Multi-Provider Live Web Search & Browser Fallback
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateAiBadge() {
         if (!aiModeBadge) return;
-        aiModeBadge.textContent = "160+ Q&As Trained";
+        aiModeBadge.textContent = "160+ Q&As + Live Search";
         aiModeBadge.className = "ai-mode-badge online";
     }
 
@@ -308,7 +308,30 @@ document.addEventListener('DOMContentLoaded', () => {
         { keywords: ["mechanical clock", "pendulum clock", "huygens"], answer: "While early mechanical clocks were developed by monks in Europe, the Dutch scientist Christiaan Huygens invented the highly accurate pendulum clock in 1656." }
     ];
 
-    // --- DIRECT FRONTEND GEMINI REST API QUERY (For Netlify & Static Hosts) ---
+    // --- CLIENT-SIDE WIKIPEDIA WEB SEARCH (100% Free & Unblocked on any browser) ---
+    async function fetchClientSideWikiSearch(query) {
+        try {
+            const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch=${encodeURIComponent(query)}`;
+            const res = await fetch(url);
+            if (res.ok) {
+                const data = await res.json();
+                const results = data.query && data.query.search ? data.query.search : [];
+                if (results.length > 0) {
+                    const rawSnippet = results[0].snippet;
+                    const cleanText = rawSnippet.replace(/<[^>]+>/g, '').trim();
+                    const sentences = cleanText.split(/(?<=[.!?]) +/);
+                    let shortAns = sentences.slice(0, 2).join(' ');
+                    if (shortAns.length > 130) shortAns = shortAns.substring(0, 127) + '...';
+                    return `${shortAns}`;
+                }
+            }
+        } catch (e) {
+            console.error('Client Wiki search error:', e);
+        }
+        return null;
+    }
+
+    // --- FRONTEND GEMINI REST API QUERY ---
     async function fetchDirectFrontendGemini(userPrompt) {
         const apiKey = state.geminiApiKey ? state.geminiApiKey.trim() : '';
         if (!apiKey) return null;
@@ -358,16 +381,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (response.ok) {
                 const data = await response.json();
-                if (data.success && data.response) {
+                if (data.success && data.response && data.source !== 'fallback') {
                     return data.response.trim();
                 }
             }
         } catch (err) {
-            console.warn('Backend API unavailable, falling back to direct browser AI:', err);
+            console.warn('Backend API error:', err);
         }
 
-        // Fallback directly to browser Gemini call if server.py is offline (Netlify static deployment)
-        return await fetchDirectFrontendGemini(userPrompt);
+        // Try direct browser Gemini call if API key available
+        const geminiRes = await fetchDirectFrontendGemini(userPrompt);
+        if (geminiRes) return geminiRes;
+
+        // Perform free client-side Wikipedia web search if backend fallback triggered
+        const wikiRes = await fetchClientSideWikiSearch(userPrompt);
+        if (wikiRes) return wikiRes;
+
+        return null;
     }
 
     // --- WEB AUDIO API SYNTHESIZER (SFX) ---
@@ -630,7 +660,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 1. Check local 160+ Q&A trained database for instant match (Works 100% offline & on Netlify!)
+        // 1. Check local 160+ Q&A trained database for instant match
         let localMatch = null;
         let highestScore = 0;
 
@@ -652,9 +682,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 2. Attempt Backend AI call or Direct Browser AI
-        updateMicStateUI('speaking', 'Semstrarian AI is processing...', `Asking AI: "${queryText}"`);
-        chatMessageOutput.textContent = '"Semstrarian AI is thinking..."';
+        // 2. Attempt Backend AI call or Live Browser Web Search
+        updateMicStateUI('speaking', 'Semstrarian AI is searching web & thinking...', `Searching Web & AI for: "${queryText}"`);
+        chatMessageOutput.textContent = '"Semstrarian AI is searching web & thinking..."';
 
         const aiResponse = await fetchBackendAiResponse(queryText);
         if (aiResponse) {
@@ -823,5 +853,5 @@ document.addEventListener('DOMContentLoaded', () => {
         settingsModal.classList.remove('active');
     });
 
-    console.log('Semstrarian AI Initialized with Netlify & Direct Browser API Support.');
+    console.log('Semstrarian AI Initialized with Cloud-Safe Multi-Search Engine.');
 });

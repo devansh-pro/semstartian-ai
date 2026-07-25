@@ -226,13 +226,34 @@ def get_current_time_str():
 def get_random_joke():
     return random.choice(JOKES_COLLECTION)
 
-# --- REAL-TIME WEB SEARCH ENGINE ---
+# --- MULTI-PROVIDER REAL-TIME WEB SEARCH (Cloud Safe) ---
 def fetch_realtime_web_search(query, google_key="", google_cx=""):
+    # Provider 1: Wikipedia Search API (100% Free, Unblocked on Cloud Datacenters!)
+    try:
+        wiki_url = f"https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srsearch={urllib.parse.quote(query)}"
+        req = urllib.request.Request(wiki_url, headers={'User-Agent': 'SemstarianAI/1.0 (Exhibition Science App)'})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode('utf-8'))
+                search_results = data.get('query', {}).get('search', [])
+                if search_results:
+                    snippets = []
+                    for item in search_results[:2]:
+                        snippet = item.get('snippet', '')
+                        snippet_clean = re.sub(r'<[^>]+>', '', snippet).strip()
+                        if snippet_clean:
+                            snippets.append(snippet_clean)
+                    if snippets:
+                        return " ".join(snippets)
+    except Exception as err:
+        print("[Wikipedia Search API Error]:", err)
+
+    # Provider 2: Google Custom Search API (If Keys Configured)
     if google_key and google_cx:
         try:
             url = f"https://www.googleapis.com/customsearch/v1?key={urllib.parse.quote(google_key)}&cx={urllib.parse.quote(google_cx)}&q={urllib.parse.quote(query)}"
             req = urllib.request.Request(url, headers={'User-Agent': 'SemstarianAI/1.0'})
-            with urllib.request.urlopen(req, timeout=6) as resp:
+            with urllib.request.urlopen(req, timeout=5) as resp:
                 if resp.status == 200:
                     data = json.loads(resp.read().decode('utf-8'))
                     items = data.get('items', [])
@@ -242,15 +263,16 @@ def fetch_realtime_web_search(query, google_key="", google_cx=""):
         except Exception as err:
             print("[Google Custom Search API Error]:", err)
 
+    # Provider 3: DuckDuckGo Search API
     try:
         url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(query)
         req = urllib.request.Request(
             url,
             headers={
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36'
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.0.0 Safari/537.36'
             }
         )
-        with urllib.request.urlopen(req, timeout=6) as resp:
+        with urllib.request.urlopen(req, timeout=5) as resp:
             if resp.status == 200:
                 html = resp.read().decode('utf-8', errors='ignore')
                 raw_snippets = re.findall(r'<a class="result__snippet[^>]*>(.*?)</a>', html, re.DOTALL)
@@ -258,7 +280,7 @@ def fetch_realtime_web_search(query, google_key="", google_cx=""):
                 if clean_snippets:
                     return " ".join(clean_snippets)
     except Exception as err:
-        print("[DuckDuckGo Free Web Search Error]:", err)
+        print("[DuckDuckGo Search Error]:", err)
 
     return None
 
@@ -272,11 +294,11 @@ def format_short_search_summary(web_text):
         short_ans = short_ans[:127] + "..."
     return short_ans
 
-# --- VERCEL TOP-LEVEL HANDLER CLASS ---
+# --- VERCEL / RENDER HANDLER ---
 class handler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         global GEMINI_API_KEY, GOOGLE_SEARCH_API_KEY, GOOGLE_SEARCH_CX
-        if self.path == '/api/chat' or self.path == '/chat':
+        if self.path in ['/api/chat', '/chat']:
             content_length = int(self.headers.get('Content-Length', 0))
             post_data = self.rfile.read(content_length)
             try:
@@ -315,14 +337,14 @@ class handler(http.server.SimpleHTTPRequestHandler):
                         self.send_json_response({'success': True, 'response': short_summary, 'source': 'web_search_short'})
                         return
 
-                fallback = "That is a wonderful question! Ask one of my student creators — Divyanshi, Aradhyaa, Anushka, or Manqabat — right here at the exhibition!"
+                fallback = "That is a great question! For real-time answers online, save a free Gemini key in Settings (⚙️) or ask creators Divyanshi, Aradhyaa, Anushka, and Manqabat!"
                 self.send_json_response({'success': True, 'response': fallback, 'source': 'fallback'})
 
             except Exception as e:
                 self.send_json_response({'success': False, 'error': str(e)}, status=500)
             return
 
-        elif self.path == '/api/set-key' or self.path == '/set-key':
+        elif self.path in ['/api/set-key', '/set-key']:
             content_length = int(self.headers.get('Content-Length', 0))
             post_data = self.rfile.read(content_length)
             try:
@@ -342,7 +364,7 @@ class handler(http.server.SimpleHTTPRequestHandler):
         self.send_error(404, "Endpoint not found")
 
     def do_GET(self):
-        if self.path == '/api/config' or self.path == '/config':
+        if self.path in ['/api/config', '/config']:
             self.send_json_response({
                 'hasApiKey': bool(GEMINI_API_KEY), 
                 'totalTrainedQA': len(TRAINED_QA),
@@ -418,7 +440,7 @@ class handler(http.server.SimpleHTTPRequestHandler):
                 print(f"[Backend] Error querying {model}: {err}")
         return None
 
-# Export app & application aliases required by Vercel Python builder
+# Export aliases for Vercel/Render
 app = handler
 application = handler
 SemstarianHandler = handler
@@ -426,5 +448,5 @@ SemstarianHandler = handler
 if __name__ == '__main__':
     server_address = ('', PORT)
     httpd = http.server.HTTPServer(server_address, handler)
-    print(f"Semstarian Server running on http://localhost:{PORT} with Vercel Exports")
+    print(f"Semstarian Server running on http://localhost:{PORT}")
     httpd.serve_forever()
