@@ -1,0 +1,17 @@
+{
+  "name": "semstarian-ai",
+  "version": "1.0.0",
+  "description": "Semstarian AI Assistant - Semstar Global School Science Exhibition",
+  "main": "server.py",
+  "scripts": {
+    "start": "python server.py",
+    "dev": "python server.py"
+  },
+  "keywords": [
+    "ai",
+    "semstarian",
+    "voice-assistant"
+  ],
+  "author": "Divyanshi Patel, Aradhyaa Singh, Anushka Sharma, Manqabat",
+  "license": "ISC"
+}

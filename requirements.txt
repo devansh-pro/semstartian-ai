@@ -1,0 +1,2 @@
+# Semstarian AI Python Dependencies
+# Standard Library: http.server, socketserver, json, urllib, random, re, datetime

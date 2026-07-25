@@ -8,7 +8,7 @@ import random
 import re
 from datetime import datetime
 
-PORT = 5173
+PORT = int(os.environ.get("PORT", 5173))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 os.chdir(BASE_DIR)
 
